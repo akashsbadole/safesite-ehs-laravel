@@ -31,7 +31,7 @@ class AiController extends Controller
     {
         $this->allow('create', 'ai');
         $d = $r->validate(['photo' => 'required|image|max:12288|mimes:jpg,jpeg,png,webp', 'zone_id' => 'nullable|integer|exists:zones,id', 'inspection_type' => 'required|in:'.implode(',', config('ehs.inspection_types'))]);
-        $zone = $d['zone_id'] ? Zone::find($d['zone_id']) : null;
+        $zone = ! empty($d['zone_id'] ?? null) ? Zone::find($d['zone_id']) : null;
         $zoneName = $zone?->name ?? 'General area';
         $bytes = $this->resize($r->file('photo')->getRealPath());
         $path = 'ai/'.Str::uuid().'.jpg';
