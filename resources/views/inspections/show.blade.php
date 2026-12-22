@@ -23,7 +23,7 @@
                         @foreach ($resp->attachments as $a)<a href="{{ route('attachments.show', $a) }}" target="_blank"><img src="{{ route('attachments.show', $a) }}" class="mt-2 h-24 rounded" alt="Evidence"></a>@endforeach
                         @if ($resp->capa_id)<a href="{{ route('capas.show', $resp->capa_id) }}" class="mt-1 inline-block text-xs text-amber-700 hover:underline">CAPA raised →</a>@endif
                     @else
-                        <div class="mt-2 grid grid-cols-3 gap-2">
+                        <div class="mt-2 grid grid-cols-3 sm:grid-cols-1 gap-2">
                             @foreach (['pass' => ['✓ Pass', 'peer-checked:bg-emerald-600 peer-checked:text-white'], 'fail' => ['✕ Fail', 'peer-checked:bg-red-600 peer-checked:text-white'], 'na' => ['– N/A', 'peer-checked:bg-slate-600 peer-checked:text-white']] as $val => [$lbl, $on])
                                 <label class="cursor-pointer"><input type="radio" name="r[{{ $resp->id }}][result]" value="{{ $val }}" class="peer sr-only" x-model="res"><span class="btn btn-light w-full {{ $on }}">{{ $lbl }}</span></label>
                             @endforeach
@@ -32,8 +32,10 @@
                         <div x-show="res === 'fail'" x-cloak class="mt-3 space-y-2">
                             <textarea name="r[{{ $resp->id }}][note]" rows="2" class="input" placeholder="Describe the failure (required)">{{ old("r.{$resp->id}.note", $resp->note) }}</textarea>
                             @error("r.{$resp->id}.note")<p class="err">{{ $message }}</p>@enderror
+                            <label class="label">Photo evidence <span class="text-red-500">*</span></label>
                             <input type="file" name="evidence[{{ $resp->id }}]" accept="image/*" capture="environment" class="input !py-1.5 text-xs">
-                            <p class="text-xs text-slate-500">A CAPA will be raised automatically on completion.</p>
+                            @error("r.{$resp->id}.evidence")<p class="err">{{ $message }}</p>@enderror
+                            <p class="text-xs text-slate-500">Note and photo evidence are required for failed items. A CAPA will be raised automatically on completion.</p>
                         </div>
                         <input type="hidden" name="r[{{ $resp->id }}][note]" value="{{ $resp->note }}" x-bind:disabled="res === 'fail'">
                     @endif

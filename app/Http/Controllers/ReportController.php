@@ -32,4 +32,27 @@ class ReportController extends Controller
             'observations' => Observation::whereBetween('observed_at', [$from, $to])->get(), 'permits' => Permit::whereBetween('valid_from', [$from, $to])->get(),
         ]);
     }
+
+    public function shiftAudit(Request $r)
+    {
+        $this->allow('view', 'reports');
+        $date = Carbon::parse($r->query('date', now()->toDateString()))->startOfDay();
+        $k = Kpi::snapshot();
+        $data = [
+            'date' => $date,
+            'k' => $k,
+            'incidents' => Incident::with('zone', 'reporter')->whereDate('occurred_at', $date)->latest('occurred_at')->get(),
+            'permits' => Permit::with('zone', 'requester')->whereDate('valid_from', '<=', $date)->whereDate('valid_to', '>=', $date)->get(),
+            'inspections' => Inspection::with('template', 'zone', 'inspector')->whereDate('started_at', $date)->latest('started_at')->get(),
+            'capas' => Capa::with('zone', 'assignee')->where('status', '!=', 'closed')->whereIn('severity', ['critical', 'high'])->orderBy('due_date')->get(),
+        ];
+
+        if ($r->boolean('download')) {
+            return response()->view('reports.shift-audit', $data)
+                ->header('Content-Type', 'text/html; charset=UTF-8')
+                ->header('Content-Disposition', 'attachment; filename="shift-safety-audit-'.$date->toDateString().'.html"');
+        }
+
+        return view('reports.shift-audit', $data);
+    }
 }

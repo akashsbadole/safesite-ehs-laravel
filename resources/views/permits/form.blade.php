@@ -19,7 +19,7 @@
     <x-field name="ppe" label="Required PPE" type="multi" :options="config('ehs.ppe')" :value="$item?->ppe ?? []" class="md:col-span-2" />
     <div class="md:col-span-2"><p class="label">Safety precautions (all must be confirmed before submitting)</p>
         <template x-for="(t, i) in lists[type]" :key="type + i"><label class="mb-1 flex min-h-[36px] items-start gap-2 text-sm"><input type="checkbox" :name="'checks[' + i + ']'" value="1" class="mt-0.5 h-5 w-5 shrink-0 accent-amber-500" :checked="done[t] === true"><span x-text="t"></span></label></template></div>
-    <div class="grid gap-3 md:col-span-2 md:grid-cols-4" x-show="type === 'confined_space'" x-cloak>
+    <div class="grid gap-3 md:col-span-2 md:grid-cols-4 sm:grid-cols-2" x-show="type === 'confined_space'" x-cloak>
         <p class="label md:col-span-4">Atmospheric test (required — O₂ 19.5–23.5 %, LEL &lt; 10 %, H₂S &lt; 10 ppm, CO &lt; 35 ppm)</p>
         @foreach (['o2' => 'Oxygen %', 'lel' => 'LEL %', 'h2s' => 'H₂S ppm', 'co' => 'CO ppm'] as $k => $lbl)<x-field :name="'gas['.$k.']'" :label="$lbl" type="number" :value="$item?->gas_readings[$k] ?? null" step="any" min="0" />@endforeach
     </div>

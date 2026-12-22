@@ -46,6 +46,8 @@ class Kpi
         $risks = RiskAssessment::with('steps')->get()->filter(fn ($r) => $r->topResidual() >= 10 || $r->review_date->lt(now()->startOfDay()));
         $permits = Permit::all();
         $insp30 = Inspection::where('status', 'completed')->where('completed_at', '>=', now()->subDays(30))->get();
+        $inspStarted30 = Inspection::where('started_at', '>=', now()->subDays(30))->count();
+        $inspCompleted30 = (int) $insp30->count();
         $ai30 = AiInspection::where('created_at', '>=', now()->subDays(30))->get();
         $obs30 = Observation::where('observed_at', '>=', now()->subDays(30))->get();
         $gaps = TrainingService::gaps();
@@ -85,7 +87,10 @@ class Kpi
                 'by_category' => $openCapas->groupBy('category')->map->count()->sortDesc()->all(),
             ],
             'inspections' => [
-                'done_30' => $insp30->count(), 'avg_score' => $insp30->count() ? (int) round($insp30->avg('score')) : null,
+                'done_30' => $inspCompleted30,
+                'started_30' => $inspStarted30,
+                'completion_pct' => $inspStarted30 > 0 ? (int) round($inspCompleted30 / $inspStarted30 * 100) : null,
+                'avg_score' => $insp30->count() ? (int) round($insp30->avg('score')) : null,
                 'schedules_overdue' => InspectionSchedule::where('is_active', true)->whereDate('next_due', '<', now()->toDateString())->count(),
                 'ai_30' => $ai30->count(), 'ai_avg' => $ai30->count() ? (int) round($ai30->avg('overall_score')) : null,
             ],

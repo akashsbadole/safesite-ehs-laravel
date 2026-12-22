@@ -2,11 +2,12 @@
 @section('title', 'Reports')
 @section('content')
 @php $s = $k['safety']; @endphp
-<x-page-header title="Safety Performance Report" subtitle="{{ $from->format('d M Y') }} – {{ $to->format('d M Y') }}">
+<x-page-header title="Safety Performance Report" subtitle="{{ $from->format('d M Y') }} — {{ $to->format('d M Y') }}">
+    <a href="{{ route('reports.shift-audit', ['date' => now()->toDateString()]) }}" class="btn btn-dark">🗓 Shift Safety Audit</a>
     <button onclick="window.print()" class="btn btn-primary">🖨 Print / Save as PDF</button>
-    @allows('export', 'incidents')<a href="{{ route('incidents.index', ['export' => 'csv']) }}" class="btn btn-light btn-sm">⬇ Incidents</a>@endallows
-    @allows('export', 'capas')<a href="{{ route('capas.index', ['export' => 'csv']) }}" class="btn btn-light btn-sm">⬇ CAPA</a>@endallows
-    @allows('export', 'training')<a href="{{ route('training.index', ['export' => 'csv']) }}" class="btn btn-light btn-sm">⬇ Training</a>@endallows
+    @allows('export', 'incidents')<a href="{{ route('incidents.index', ['export' => 'csv']) }}" class="btn btn-light btn-sm">⇩ Incidents</a>@endallows
+    @allows('export', 'capas')<a href="{{ route('capas.index', ['export' => 'csv']) }}" class="btn btn-light btn-sm">⇩ CAPA</a>@endallows
+    @allows('export', 'training')<a href="{{ route('training.index', ['export' => 'csv']) }}" class="btn btn-light btn-sm">⇩ Training</a>@endallows
 </x-page-header>
 <form method="GET" class="card no-print mb-4 flex flex-wrap items-end gap-2 p-3">
     <div><label class="label">From</label><input type="date" name="from" value="{{ $from->toDateString() }}" class="input"></div><div><label class="label">To</label><input type="date" name="to" value="{{ $to->toDateString() }}" class="input"></div><button class="btn btn-dark btn-sm">Apply</button>

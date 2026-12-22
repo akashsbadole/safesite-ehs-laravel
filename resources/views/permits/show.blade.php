@@ -23,6 +23,19 @@
         <p class="text-xs text-slate-500">Requested by {{ $p->requester?->name }}@if ($p->approver) · approved by {{ $p->approver->name }}@endif @if ($p->closed_at) · closed {{ $p->closed_at->format('d M H:i') }}@endif</p>
         @if ($p->rejection_reason)<p class="rounded-lg bg-red-50 p-2 text-red-800"><b>Rejected:</b> {{ $p->rejection_reason }}</p>@endif
         @if ($p->closeout_notes)<p class="rounded-lg bg-slate-50 p-2"><b>Close-out:</b> {{ $p->closeout_notes }}</p>@endif
+        @if (!empty($p->closeout_checklist))
+            <div class="rounded-lg bg-emerald-50 p-2 text-sm"><p class="font-semibold text-emerald-900">Handback checklist</p><ul class="mt-1 list-disc pl-5 text-emerald-900">@foreach ($p->closeout_checklist as $item)<li>{{ $item }}</li>@endforeach</ul></div>
+        @endif
+        @if (!empty($p->gas_readings_log))
+            <details class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <summary class="cursor-pointer text-sm font-semibold">Gas readings history ({{ count($p->gas_readings_log) }})</summary>
+                <ul class="mt-2 space-y-1 text-xs text-slate-600">
+                    @foreach (array_reverse($p->gas_readings_log) as $log)
+                        <li><span class="font-semibold">{{ $log['at'] ?? '' }}</span> — {{ $log['stage'] ?? '' }} — @foreach (($log['readings'] ?? []) as $gk => $gv)<span class="badge mr-1 bg-white">{{ strtoupper($gk) }}: {{ $gv }}</span>@endforeach</li>
+                    @endforeach
+                </ul>
+            </details>
+        @endif
     </div>
     <div class="card no-print space-y-3 p-5"><h2 class="font-bold">Workflow</h2>
         @if ($p->status === 'draft' && ($owner || $u->allows('update', 'permits')))<form method="POST" action="{{ route('permits.transition', [$p, 'submit']) }}">@csrf<button class="btn btn-primary">Submit for approval</button></form>@endif
@@ -35,7 +48,29 @@
             @else<p class="text-sm text-slate-600">Waiting for a supervisor / manager to approve.</p>@endallows
         @endif
         @if ($p->status === 'approved' && ($owner || $u->allows('update', 'permits')))<form method="POST" action="{{ route('permits.transition', [$p, 'activate']) }}">@csrf<button class="btn btn-dark">▶ Start work (activate)</button></form>@endif
-        @if (in_array($p->status, ['active', 'approved']) && ($owner || $u->allows('update', 'permits')))<form method="POST" action="{{ route('permits.transition', [$p, 'close']) }}" class="flex flex-wrap gap-2">@csrf<input name="closeout_notes" class="input sm:w-96" placeholder="Close-out notes: work complete, area cleared, isolations removed" required><button class="btn btn-light">Close out permit</button></form>@endif
+        @if (in_array($p->status, ['active', 'approved']) && ($owner || $u->allows('update', 'permits')))
+            <form method="POST" action="{{ route('permits.transition', [$p, 'close']) }}" class="space-y-3 rounded-xl border border-slate-200 p-3">@csrf
+                <p class="text-sm font-semibold">Close out / handback</p>
+                <input name="closeout_notes" class="input" placeholder="Close-out notes: work complete, area cleared, isolations removed" required>
+                <div class="space-y-1 text-sm">
+                    <p class="label mb-1">Handback checklist (optional)</p>
+                    @foreach (['Work complete and area made safe','Isolations removed / LOTO cleared','Tools and materials removed','Guards/barriers restored','Housekeeping completed'] as $item)
+                        <label class="flex items-center gap-2"><input type="checkbox" name="closeout_checklist[]" value="{{ $item }}" class="h-4 w-4 accent-emerald-600"> {{ $item }}</label>
+                    @endforeach
+                </div>
+                @if ($p->type === 'confined_space')
+                    <div class="space-y-2">
+                        <p class="label mb-1">Final gas readings (optional snapshot)</p>
+                        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                            @foreach (['o2' => 'O2 %', 'lel' => 'LEL %', 'h2s' => 'H2S ppm', 'co' => 'CO ppm'] as $k => $label)
+                                <div><label class="text-xs text-slate-500">{{ $label }}</label><input name="gas[{{ $k }}]" class="input" type="number" step="any" min="0" placeholder="{{ $label }}"></div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+                <button class="btn btn-light">Close out permit</button>
+            </form>
+        @endif
     </div>
 </div>
 <div class="space-y-4">@include('partials.attachments', ['model' => $p, 'module' => 'permits']) @include('partials.comments', ['model' => $p]) @include('partials.audit', ['model' => $p])</div>

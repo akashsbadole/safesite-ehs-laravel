@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\InspectionSaveRequest;
 use App\Models\Capa;
 use App\Models\ChecklistTemplate;
 use App\Models\Inspection;
@@ -51,7 +52,7 @@ class InspectionController extends Controller
     }
 
     /** Save answers; with complete=1 validate, score, and raise CAPA for every failed item. */
-    public function save(Request $r, Inspection $inspection)
+    public function save(InspectionSaveRequest $r, Inspection $inspection)
     {
         $this->allow('create', 'inspections');
         abort_if($inspection->status === 'completed', 403, 'This inspection is already completed.');
@@ -72,11 +73,16 @@ class InspectionController extends Controller
                 }
             }
             $resp->fill(['result' => $result, 'note' => $note ?: null])->save();
+            $uploadedEvidence = false;
             if ($r->hasFile("evidence.{$resp->id}")) {
                 $f = $r->file("evidence.{$resp->id}");
                 if ($f->isValid() && in_array(strtolower($f->getClientOriginalExtension()), ['jpg', 'jpeg', 'png', 'webp'], true) && $f->getSize() < 10 * 1024 * 1024) {
                     $resp->attachments()->create(['user_id' => $r->user()->id, 'path' => $f->store('attachments', 'local'), 'original_name' => $f->getClientOriginalName(), 'mime' => $f->getClientMimeType(), 'size' => $f->getSize(), 'caption' => 'Evidence']);
+                    $uploadedEvidence = true;
                 }
+            }
+            if ($complete && $result === 'fail' && $note !== '' && ! $uploadedEvidence && ! $resp->attachments()->exists()) {
+                $errors["r.{$resp->id}.evidence"] = 'Photo evidence is required for the failed item: '.$resp->item->text;
             }
         }
         $inspection->update(['notes' => $r->input('notes')]);

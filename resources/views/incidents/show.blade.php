@@ -27,8 +27,16 @@
             <x-field name="investigation_due" label="Investigation due" type="date" :value="$i->investigation_due" />
         </div>
         <div><label class="label">Root-cause category</label><select name="root_cause_category" class="input" x-ref="cat"><option value="">—</option>@foreach (config('ehs.root_causes') as $c)<option @selected(old('root_cause_category', $i->root_cause_category) === $c)>{{ $c }}</option>@endforeach</select></div>
-        <div><p class="label">5 Whys</p>
-            @for ($n = 0; $n < 5; $n++)<input name="whys[]" class="input mb-2" placeholder="Why {{ $n + 1 }}?" value="{{ old('whys.'.$n, $i->whys[$n] ?? '') }}" data-why>@endfor</div>
+        <div x-data="{ open: {{ count(array_filter($i->whys ?? [])) > 0 ? 'true' : 'false' }} }" class="rounded-xl border border-slate-200">
+            <button type="button" class="flex w-full items-center justify-between px-3 py-2 text-left" @click="open = !open">
+                <span class="label mb-0">5-Whys Root Cause Helper</span>
+                <span class="text-xs font-semibold text-amber-700" x-text="open ? 'Hide' : 'Show 5 steps'"></span>
+            </button>
+            <div x-show="open" x-cloak class="space-y-2 border-t border-slate-200 p-3">
+                <p class="text-xs text-slate-500">Ask "Why?" five times to drill into the root cause. Each step is saved as JSON.</p>
+                @for ($n = 0; $n < 5; $n++)<input name="whys[]" class="input touch-target" placeholder="Why {{ $n + 1 }}?" value="{{ old('whys.'.$n, $i->whys[$n] ?? '') }}" data-why>@endfor
+            </div>
+        </div>
         <x-field name="root_cause" label="Root cause statement" type="textarea" :rows="2" :value="$i->root_cause" />
         <x-field name="contributing_factors" label="Contributing factors" type="textarea" :rows="2" :value="$i->contributing_factors" />
         <div x-show="actions.length" x-cloak class="rounded-lg bg-amber-50 p-3 text-sm"><p class="font-semibold">AI-suggested actions (create them as CAPA below):</p><ul class="list-disc pl-5"><template x-for="a in actions"><li x-text="a"></li></template></ul></div>

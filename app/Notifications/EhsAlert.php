@@ -13,7 +13,14 @@ class EhsAlert extends Notification
 
     public function via(object $notifiable): array
     {
-        return $notifiable->email ? ['database', 'mail'] : ['database'];
+        $channels = ['database'];
+        $mailEnabled = \App\Models\Setting::get('notification_mail', '1') !== '0';
+        $driver = config('mail.default', config('mail.mailer', 'log'));
+        // Send mail when enabled and a real mailer is configured (or explicitly allowed for log in local)
+        if ($mailEnabled && $notifiable->email && $driver !== 'array') {
+            $channels[] = 'mail';
+        }
+        return $channels;
     }
 
     public function toMail(object $notifiable): MailMessage

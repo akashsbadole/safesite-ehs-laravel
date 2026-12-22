@@ -18,7 +18,7 @@
     <button class="btn btn-dark btn-sm">Filter</button><a href="{{ route('capas.index') }}" class="btn btn-light btn-sm">Reset</a>
 </form>
 @if ($board)
-    <div class="grid gap-3 lg:grid-cols-4">
+    <div class="grid gap-3 lg:grid-cols-4 sm:grid-cols-2">
         @foreach (config('ehs.capa_statuses') as $st => $label)
             @php $col = $items->where('status', $st); @endphp
             <section class="rounded-xl border-t-4 bg-slate-200/60 p-2 {{ ['open' => 'border-red-500', 'in_progress' => 'border-amber-500', 'pending_verification' => 'border-sky-500', 'closed' => 'border-emerald-500'][$st] }}">
@@ -32,7 +32,7 @@
         @endforeach
     </div>
 @else
-    <div class="card overflow-x-auto"><table class="w-full min-w-[760px]">
+    <div class="card scroll-table"><table class="w-full min-w-[760px]">
         <thead class="bg-slate-50"><tr><th class="th">Ref</th><th class="th">Action</th><th class="th">Severity</th><th class="th">Zone</th><th class="th">Assignee</th><th class="th">Due</th><th class="th">Status</th></tr></thead>
         <tbody class="divide-y divide-slate-100">
         @forelse ($items as $c)

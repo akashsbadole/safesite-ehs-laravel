@@ -106,7 +106,11 @@ Route::middleware(['auth', 'site'])->group(function () {
         Route::post('/run/{task}', [AiController::class, 'run'])->middleware('throttle:ai')->name('ai.run');
     });
 
+    // Session-auth alias for the analyze-safety endpoint (same contract as POST /api/analyze-safety).
+    Route::post('/analyze-safety', \App\Http\Controllers\Api\AnalyzeSafetyController::class)->middleware('throttle:ai')->name('analyze-safety.web');
+
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/shift-audit', [ReportController::class, 'shiftAudit'])->name('reports.shift-audit');
 
     Route::prefix('admin')->group(function () {
         Route::resource('users', UserController::class)->except('show');

@@ -15,7 +15,7 @@ class Permit extends Model
 
     protected function casts(): array
     {
-        return ['valid_from' => 'datetime', 'valid_to' => 'datetime', 'closed_at' => 'datetime', 'ppe' => 'array', 'checklist' => 'array', 'gas_readings' => 'array'];
+        return ['valid_from' => 'datetime', 'valid_to' => 'datetime', 'closed_at' => 'datetime', 'ppe' => 'array', 'checklist' => 'array', 'gas_readings' => 'array', 'gas_readings_log' => 'array', 'closeout_checklist' => 'array'];
     }
 
     public function zone()

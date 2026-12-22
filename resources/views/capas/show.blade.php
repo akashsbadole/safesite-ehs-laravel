@@ -7,7 +7,7 @@
     @allows('delete', 'capas')<form method="POST" action="{{ route('capas.destroy', $c) }}" onsubmit="return confirm('Delete this action?')">@csrf @method('DELETE')<button class="btn btn-danger">Delete</button></form>@endallows
 </x-page-header>
 @php $isOwner = $c->assigned_to === auth()->id(); $canWork = $isOwner || auth()->user()->allows('update', 'capas'); @endphp
-<ol class="no-print mb-4 grid grid-cols-4 gap-1 text-center text-[11px] font-bold uppercase">
+<ol class="no-print mb-4 grid grid-cols-4 gap-1 text-center text-[11px] font-bold uppercase scroll-table">
     @foreach (config('ehs.capa_statuses') as $k => $label)@php $keys = array_keys(config('ehs.capa_statuses')); $cur = array_search($c->status, $keys); $idx = array_search($k, $keys); @endphp<li class="rounded-md px-1 py-2 {{ $idx < $cur ? 'bg-emerald-100 text-emerald-800' : ($idx === $cur ? 'bg-amber-500 text-slate-900' : 'bg-slate-200 text-slate-500') }}">{{ $label }}</li>@endforeach
 </ol>
 <div class="grid gap-4 lg:grid-cols-3">

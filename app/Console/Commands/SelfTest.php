@@ -190,6 +190,29 @@ class SelfTest extends Command
         $this->check('audit trail captured record changes', DB::table('audit_logs')->where('auditable_type', Capa::class)->exists());
 
         $this->newLine();
+        $this->info('New feature checks');
+        // analyze-safety JSON/base64 contract
+        $admin = $u('admin@safesite.test');
+        Auth::login($admin); app()->instance('current_site', null);
+        $im = imagecreatetruecolor(100, 100); $bg = imagecolorallocate($im, 90, 110, 130); imagefill($im, 0, 0, $bg); ob_start(); imagejpeg($im); $img = base64_encode((string) ob_get_clean()); imagedestroy($im);
+        $req = Request::create('/api/analyze-safety', 'POST', ['inspection_type' => 'PPE Check', 'zone' => 'Welding Bay', 'demo' => 1, 'photo_base64' => $img]);
+        $req->setUserResolver(fn () => $admin);
+        $res = app(\App\Http\Controllers\Api\AnalyzeSafetyController::class)($req, app(\App\Services\SafetyVisionService::class));
+        $payload = json_decode((string) $res->getContent(), true);
+        $this->check('analyze-safety returns JSON contract', $res->getStatusCode() === 200 && isset($payload['overallScore'], $payload['riskLevel'], $payload['hazards'], $payload['positiveObservations']) && is_array($payload['hazards']), 'status='.$res->getStatusCode());
+        // shift audit download
+        Auth::login($admin); app()->instance('current_site', null);
+        $res2 = $this->page($admin, '/reports/shift-audit?date='.now()->toDateString().'&download=1');
+        $this->check('shift audit download route returns 200', $res2 === 200, 'status='.$res2);
+        // gas log / closeout checklist persistence
+        $permit = \App\Models\Permit::first();
+        $permit->update(['gas_readings_log' => [['at' => now()->toDateTimeString(), 'stage' => 'test', 'readings' => ['o2' => 20.9]]], 'closeout_checklist' => ['Work complete and area made safe']]);
+        $fresh = $permit->fresh();
+        $this->check('permit gas log + closeout checklist persist', is_array($fresh->gas_readings_log) && ($fresh->gas_readings_log[0]['stage'] ?? '') === 'test' && is_array($fresh->closeout_checklist) && count($fresh->closeout_checklist) === 1);
+        // webhook no-op when unconfigured
+        try { \App\Services\Notifier::webhook('t','b','/'); $hookOk = true; } catch (\Throwable $e) { $hookOk = false; }
+        $this->check('webhook is a safe no-op when unconfigured', $hookOk);
+
         $this->line("<info>{$this->ok} passed</info>, ".($this->fail ? "<error>{$this->fail} failed</error>" : '0 failed'));
 
         return $this->fail ? self::FAILURE : self::SUCCESS;

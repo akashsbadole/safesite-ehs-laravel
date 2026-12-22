@@ -12,7 +12,7 @@ SafeSite EHS — Laravel 12 + Alpine.js industrial safety & EHS management web a
 - `php artisan serve` — dev server
 - `php artisan migrate:fresh --seed --force` — demo data (password for all demo users: `Password123!`)
 - `npm install && npm run build` — rebuild Tailwind CSS after touching class names
-- `DB_DATABASE=/tmp/x.sqlite php artisan ehs:selftest` — 48 checks; wipes the configured DB, always use a scratch DB
+- `DB_DATABASE=/tmp/x.sqlite php artisan ehs:selftest` — 52 checks; wipes the configured DB, always use a scratch DB
 - `python3 tests/e2e.py` — 101 HTTP checks against `artisan serve --port=8099`
 - `php artisan ehs:send-reminders` — idempotent daily notifier (scheduled 07:00 in `routes/console.php`)
 

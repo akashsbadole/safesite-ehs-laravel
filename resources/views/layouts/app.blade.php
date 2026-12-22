@@ -4,8 +4,8 @@
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — {{ $orgName }}</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-    <script defer src="{{ asset('js/alpine.min.js') }}"></script>
+    <link rel="stylesheet" href="{{ asset('css/app.css').'?v='.filemtime(public_path('css/app.css')) }}">
+    <script defer src="{{ asset('js/alpine.min.js').'?v='.filemtime(public_path('js/alpine.min.js')) }}"></script>
 </head>
 @php
     $groups = [
@@ -65,18 +65,20 @@
         @endforeach
     </aside>
     <div class="flex min-w-0 flex-1 flex-col">
-        <header class="no-print sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-2">
+        <header class="no-print sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2">
             <button class="btn btn-light btn-sm md:hidden" @click="nav = true" aria-label="Menu">☰</button>
-            @if ($siteList->count())
-                <form method="POST" action="{{ route('site.switch') }}" class="flex items-center gap-2">@csrf
-                    <select name="site_id" class="input !min-h-[34px] !py-1 text-xs" onchange="this.form.submit()" aria-label="Site">
-                        <option value="">All sites</option>
-                        @foreach ($siteList as $s)<option value="{{ $s->id }}" @selected($activeSite == $s->id)>{{ $s->name }}</option>@endforeach
-                    </select>
-                </form>
-            @else
-                <span class="text-sm font-semibold text-slate-600">{{ auth()->user()->site?->name }}</span>
-            @endif
+            <div class="flex items-center gap-2 min-w-0">
+                @if ($siteList->count())
+                    <form method="POST" action="{{ route('site.switch') }}" class="flex items-center gap-2">@csrf
+                        <select name="site_id" class="input !min-h-[34px] !py-1 text-xs sm:min-h-[44px]" onchange="this.form.submit()" aria-label="Site">
+                            <option value="">All sites</option>
+                            @foreach ($siteList as $s)<option value="{{ $s->id }}" @selected($activeSite == $s->id)>{{ $s->name }}</option>@endforeach
+                        </select>
+                    </form>
+                @else
+                    <span class="text-sm font-semibold text-slate-600">{{ auth()->user()->site?->name }}</span>
+                @endif
+            </div>
             <div class="ml-auto flex items-center gap-3">
                 <a href="{{ route('notifications.index') }}" class="relative btn btn-light btn-sm" title="Notifications">🔔 @if ($unreadCount)<span class="absolute -right-1 -top-1 rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{{ $unreadCount }}</span>@endif</a>
                 <div x-data="{ o: false }" class="relative">

@@ -2,10 +2,14 @@
     "private": true,
     "type": "module",
     "scripts": {
+        "dev": "tailwindcss -i resources/css/app.css -o public/css/app.css --watch",
         "build": "tailwindcss -i resources/css/app.css -o public/css/app.css --minify && cp node_modules/alpinejs/dist/cdn.min.js public/js/alpine.min.js",
-        "watch": "tailwindcss -i resources/css/app.css -o public/css/app.css --watch"
+        "watch": "tailwindcss -i resources/css/app.css -o public/css/app.css --watch",
+        "test:playwright": "playwright test",
+        "test:playwright:ui": "playwright test --ui"
     },
     "devDependencies": {
+        "@playwright/test": "^1.52.0",
         "alpinejs": "^3.14.0",
         "tailwindcss": "^3.4.0"
     }
