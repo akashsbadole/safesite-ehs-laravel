@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-slate-100 text-slate-900 antialiased; }
+  [x-cloak] { display: none !important; }
+}
+@layer components {
+  .card { @apply rounded-xl border border-slate-200 bg-white shadow-sm; }
+  .btn { @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 disabled:opacity-50; }
+  .btn-primary { @apply bg-amber-500 text-slate-900 hover:bg-amber-400; }
+  .btn-dark { @apply bg-slate-900 text-white hover:bg-slate-700; }
+  .btn-light { @apply border border-slate-300 bg-white text-slate-800 hover:bg-slate-50; }
+  .btn-danger { @apply bg-red-600 text-white hover:bg-red-700; }
+  .btn-success { @apply bg-emerald-600 text-white hover:bg-emerald-700; }
+  .btn-sm { @apply min-h-[32px] px-3 py-1 text-xs; }
+  .input { @apply block min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30; }
+  .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600; }
+  .err { @apply mt-1 text-xs text-red-600; }
+  .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+  .th { @apply px-3 py-2 text-left text-xs font-bold uppercase tracking-wide text-slate-500; }
+  .td { @apply px-3 py-2 text-sm; }
+  .navlink { @apply flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white; }
+  .navlink-active { @apply bg-amber-500 text-slate-900 hover:bg-amber-500 hover:text-slate-900; }
+}
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; }
+  .card { box-shadow: none !important; break-inside: avoid; }
+  @page { margin: 12mm; }
+}
